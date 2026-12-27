@@ -264,7 +264,7 @@ def test_company_search_shares_the_package_desearch_py_requirement():
     # requirement is the one the social tools need.
     for name in ("pyproject.toml", "setup.py"):
         text = (ROOT / name).read_text()
-        assert "desearch-py>=1.11.0,<2.0.0" in text
+        assert "desearch-py>=1.14.0,<2.0.0" in text
 
 
 def test_company_search_starts_waits_and_returns_compact_companies(company_api):
