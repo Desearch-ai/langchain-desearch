@@ -20,7 +20,7 @@ Install the package using pip:
 pip install langchain-desearch
 ```
 
-> **Releases 1.3.0 and 1.4.0 wait for desearch-py 1.11.0 on PyPI.** langchain-desearch 1.3.0 and 1.4.0 require `desearch-py>=1.11.0,<2.0.0`, the first release with the YouTube, Reddit and Threads methods (it also carries the TikTok, Facebook, Instagram and Search API methods of desearch-py 1.8.0). desearch-py 1.11.0 is not on PyPI yet, so do not publish langchain-desearch 1.3.0 until it is. Until then, install desearch-py 1.11.0 from a checkout of the [desearch.py](https://github.com/Desearch-ai/desearch.py) repository (`pip install -e /path/to/desearch.py`) before installing this package from source. desearch-py 1.11.0 needs Python 3.10 or newer, and so does this release. The Company Search budget and `continue_from` of 1.4.0 also need the Company Search API release of desearch-public-api#624.
+> This release requires `desearch-py>=1.14.0,<2.0.0` and Python 3.10 or newer. The Company Search budget and `continue_from` need the Company Search API release of desearch-public-api#624, and the Monitors tools need the Monitors API (desearch-public-api#635 and #644) on production.
 
 ## Usage
 
@@ -371,7 +371,7 @@ A filter that does not apply to the platform is rejected before any request is s
 
 To give an agent the People tools, pass `people_tools` from `langchain_desearch.search_tools` to your agent. Like the other tools, they set `return_direct=True`; create them with `PeopleSearchTool(return_direct=False)` if the agent should read the result and keep going.
 
-> People Search calls the `/desearch/people` routes over HTTP with aiohttp, because the People Search methods in `desearch-py` arrive in 1.4.0, which is not on PyPI yet. The tools will switch to the SDK once it is published.
+> People Search calls the `/desearch/people` routes over HTTP with aiohttp.
 
 #### Using Company Search
 ```python
@@ -432,7 +432,7 @@ A query can restrict the search to companies it names with their websites ("Rest
 
 To give an agent the Company tools, pass `company_tools` from `langchain_desearch.search_tools` to your agent. Like the other tools, they set `return_direct=True`; create them with `CompanySearchTool(return_direct=False)` if the agent should read the result and keep going.
 
-> Company Search calls the `/desearch/companies` routes over HTTP with aiohttp, because the Company Search methods in `desearch-py` arrive in 1.8.0, which is not on PyPI yet. The tools will switch to the SDK once it is published.
+> Company Search calls the `/desearch/companies` routes over HTTP with aiohttp.
 
 #### Using Monitors
 ```python
@@ -511,7 +511,7 @@ Each webhook delivery is a POST with `Desearch-Event`, `Desearch-Delivery` and `
 
 To give an agent the Monitor tools, pass `monitor_tools` from `langchain_desearch.search_tools` to your agent.
 
-> Monitors call the `/desearch/monitors` routes over HTTP with aiohttp, like People Search and Company Search, because the Monitors methods in `desearch-py` arrive in 1.13.0, which is not on PyPI yet. The tools will switch to the SDK once it is published.
+> Monitors call the `/desearch/monitors` routes over HTTP with aiohttp, like People Search and Company Search.
 
 #### Using RAG (Retrieval-Augmented Generation)
 ```python

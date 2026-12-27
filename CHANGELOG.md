@@ -10,10 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > **Do not publish 1.5.0 before the Monitors API (with its TikTok, Instagram,
 > Facebook and Meta ads sources, watched accounts and webhook delivery status,
 > desearch-public-api#635 and #644) is on production.** The tools call the
-> Monitors routes over HTTP (`monitors.py`), so this release needs no new
-> desearch-py; it keeps `desearch-py>=1.11.0,<2.0.0`, which must be on PyPI
-> first (see 1.3.0). The version assumes #7 (1.4.0) lands first; if this lands
-> first, it can be 1.4.0.
+> Monitors routes over HTTP (`monitors.py`).
+
+### Changed
+
+- Requires `desearch-py>=1.14.0,<2.0.0` (was `>=1.11.0`). desearch-py 1.14.0
+  is on PyPI and has every SDK method these tools use, including the Meta Ad
+  Library `sort` of 1.13.0.
 
 ### Added
 
