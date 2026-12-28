@@ -12,8 +12,8 @@ setup(
     packages=find_packages(),
     include_package_data=True,
     install_requires=[
-        "langchain-core==0.3.51",
-        "langchain==0.3.23",
+        "langchain-core>=1.0,<2",
+        "langchain-classic>=1.0,<2",
         "pydantic==2.11.3",
         "python-dotenv==1.1.0",
         "desearch-py>=1.11.0,<2.0.0",

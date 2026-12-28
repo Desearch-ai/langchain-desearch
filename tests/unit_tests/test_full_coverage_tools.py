@@ -201,19 +201,15 @@ def test_new_tool_names_and_exports():
 
 def test_new_tools_are_in_the_tool_groups():
     assert [tool.name for tool in search_tools] == [
-        "desearch_tool",
+        "search_api_tool",
         "basic_web_search_tool",
         "basic_twitter_search_tool",
-        "ai_web_links_search_tool",
-        "ai_x_links_search_tool",
-        "search_api_tool",
         "web_extract_tool",
     ]
     twitter_names = [tool.name for tool in twitter_tools]
     for name in (
         "search_tweets_by_user_tool",
         "fetch_twitter_trends_tool",
-        "ai_x_links_search_tool",
     ):
         assert name in twitter_names
     assert [tool.name for tool in social_tools] == [

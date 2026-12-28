@@ -8,7 +8,8 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
-  "langchain-core>=0.1.0",
+  "langchain-core>=1.0,<2",
+  "langchain-classic>=1.0,<2",
   "desearch-py>=1.11.0,<2.0.0",
   "aiohttp>=3.8,<4.0.0",
   "langchain-deepseek>=0.1.0",

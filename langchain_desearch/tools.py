@@ -198,7 +198,7 @@ class DesearchToolInput(BaseModel):
 class DesearchTool(BaseTool):
     name: str = "desearch_tool"
     description: str = (
-        "Performs different Desearch API searches like AI search, Web links search, and Twitter posts search."
+        "Legacy AI Search for existing customers. Search web and X sources with a summary."
     )
     args_schema: ArgsSchema = DesearchToolInput
     return_direct: bool = True
@@ -815,7 +815,7 @@ class AIWebLinksSearchToolInput(BaseModel):
 class AIWebLinksSearchTool(BaseTool):
     name: str = "ai_web_links_search_tool"
     description: str = (
-        "Use Desearch AI to find web links relevant to a prompt. Returns "
+        "Legacy AI Search for existing customers. Find web links for a prompt. Returns "
         "search_results, a list of {title, link, snippet}, without a written "
         "summary. To keep results to one site, put site:<domain> in the prompt."
     )
@@ -862,7 +862,7 @@ class AIXLinksSearchToolInput(BaseModel):
 class AIXLinksSearchTool(BaseTool):
     name: str = "ai_x_links_search_tool"
     description: str = (
-        "Use Desearch AI to find X (Twitter) posts relevant to a prompt. Returns "
+        "Legacy AI Search for existing customers. Find X posts for a prompt. Returns "
         "miner_tweets, a list of full posts (text, url, author, counts, date), "
         "without a written summary."
     )

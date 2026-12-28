@@ -106,12 +106,9 @@ def test_public_names_stay_compatible():
     assert BasicWebSearchTool().name == "basic_web_search_tool"
     assert BasicTwitterSearchTool().name == "basic_twitter_search_tool"
     assert [tool.name for tool in search_tools] == [
-        "desearch_tool",
+        "search_api_tool",
         "basic_web_search_tool",
         "basic_twitter_search_tool",
-        "ai_web_links_search_tool",
-        "ai_x_links_search_tool",
-        "search_api_tool",
         "web_extract_tool",
     ]
 
@@ -132,15 +129,13 @@ def test_package_metadata_pins_compatible_desearch_py():
     assert 'python_requires=">=3.10"' in setup_py
 
 
-def test_release_notes_say_desearch_py_1_11_must_be_on_pypi_first():
+def test_release_notes_record_sdk_requirement():
     changelog = (ROOT / "CHANGELOG.md").read_text()
-    readme = (ROOT / "README.md").read_text()
     assert "## [1.4.0]" in changelog
     assert "## [1.3.0]" in changelog
     assert "## [1.2.0]" in changelog
-    for text in (changelog, readme):
-        assert "desearch-py 1.11.0" in text
-        assert "PyPI" in text
+    assert "desearch-py 1.11.0" in changelog
+    assert "PyPI" in changelog
 
 
 def _bind(method, **kwargs):

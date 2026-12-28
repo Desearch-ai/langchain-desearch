@@ -29,16 +29,19 @@ from .tools import (
     CompanyTaskControlTool,
 )
 
-# General-purpose search tools: AI search, web and X search, AI link search,
-# the Search API and page extraction. create_search_agent uses this list.
+# Default tools for create_search_agent.
 search_tools = [
-    DesearchTool(),
+    SearchApiTool(),
     BasicWebSearchTool(),
     BasicTwitterSearchTool(),
+    WebExtractTool(),
+]
+
+# AI Search is opt-in for existing customers.
+legacy_search_tools = [
+    DesearchTool(),
     AIWebLinksSearchTool(),
     AIXLinksSearchTool(),
-    SearchApiTool(),
-    WebExtractTool(),
 ]
 
 # Group Twitter-related tools into a separate list
@@ -53,7 +56,6 @@ twitter_tools = [
     FetchTwitterUserTool(),
     SearchTweetsByUserTool(),
     FetchTwitterTrendsTool(),
-    AIXLinksSearchTool(),
 ]
 
 # One tool per platform; each takes an `action` (search, post, profile,

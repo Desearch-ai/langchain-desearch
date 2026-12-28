@@ -1,11 +1,11 @@
 # LangChain Desearch Integration
 
-This project integrates the Desearch API with LangChain tools to enable various search and data-fetching functionalities, such as web searches, Twitter data retrieval, and AI-powered searches.
+Use the Desearch Search API in LangChain to find ranked web pages and the passages that match your query.
 
 ## Features
 
 - **Grouped Tools**:
-  - **Search Tools**: General-purpose search tools: AI search, web and X search, AI link search, the Search API and page extraction.
+  - **Search Tools**: Search the web with the Search API, find X posts or extract a page.
   - **Twitter Tools**: Tools specifically for Twitter-related operations, including trends and searching one user's posts.
   - **Social Tools**: Public TikTok, Facebook, Instagram, YouTube, Reddit and Threads data, one tool per platform, with cursor paging.
   - **People Tools**: Find people on X, LinkedIn, YouTube and TikTok who match a plain-language description, and browse everyone your searches found.
@@ -13,13 +13,28 @@ This project integrates the Desearch API with LangChain tools to enable various 
 
 ## Installation
 
-Install the package using pip:
+These examples use the source in this repository. From the repository root, install it in a fresh Python 3.10 or newer environment.
 
 ```bash
-pip install langchain-desearch
+pip install .
 ```
 
-> **Releases 1.3.0 and 1.4.0 wait for desearch-py 1.11.0 on PyPI.** langchain-desearch 1.3.0 and 1.4.0 require `desearch-py>=1.11.0,<2.0.0`, the first release with the YouTube, Reddit and Threads methods (it also carries the TikTok, Facebook, Instagram and Search API methods of desearch-py 1.8.0). desearch-py 1.11.0 is not on PyPI yet, so do not publish langchain-desearch 1.3.0 until it is. Until then, install desearch-py 1.11.0 from a checkout of the [desearch.py](https://github.com/Desearch-ai/desearch.py) repository (`pip install -e /path/to/desearch.py`) before installing this package from source. desearch-py 1.11.0 needs Python 3.10 or newer, and so does this release. The Company Search budget and `continue_from` of 1.4.0 also need the Company Search API release of desearch-public-api#624.
+Set `DESEARCH_API_KEY` in your environment using a key from the [Desearch Console](https://console.desearch.ai/?utm_source=langchain-desearch&utm_medium=referral&utm_campaign=readme). Keep the key out of your code.
+
+## Search the web
+
+`SearchApiTool` calls the Search API (`POST /search`). Each result includes a URL and title. Use `highlights` to see the matching passages.
+
+```python
+from langchain_desearch import SearchApiTool
+
+search = SearchApiTool()
+response = search.invoke({"query": "How do ocean tides work?", "highlights": True})
+if isinstance(response, str):
+    raise RuntimeError("Search request failed")
+for page in response["results"]:
+    print(page["title"], page["url"], page.get("highlights"))
+```
 
 ## Usage
 
@@ -29,12 +44,9 @@ Every tool is importable from `langchain_desearch.tools`, reads `DESEARCH_API_KE
 
 | Tool class | Tool name | What it returns | desearch-py method | Group |
 | --- | --- | --- | --- | --- |
-| `DesearchTool` | `desearch_tool` | AI search over web and X with a written summary | `ai_search` | `search_tools` |
+| `SearchApiTool` | `search_api_tool` | Ranked pages, each with the passage that best matches the query (`POST /search`) | `search_api` | `search_tools` |
 | `BasicWebSearchTool` | `basic_web_search_tool` | Web search results (title, link, snippet) | `web_search` | `search_tools` |
 | `BasicTwitterSearchTool` | `basic_twitter_search_tool` | X posts matching a query and filters | `x_search` | `search_tools`, `twitter_tools` |
-| `AIWebLinksSearchTool` | `ai_web_links_search_tool` | AI-picked web links (`search_results`), no summary | `ai_web_links_search` | `search_tools` |
-| `AIXLinksSearchTool` | `ai_x_links_search_tool` | AI-picked X posts (`miner_tweets`), no summary | `ai_x_links_search` | `search_tools`, `twitter_tools` |
-| `SearchApiTool` | `search_api_tool` | Ranked pages, each with the passage that best matches the query (`POST /search`) | `search_api` | `search_tools` |
 | `WebExtractTool` | `web_extract_tool` | A page's text or HTML (`GET /web/extract`) | `extract` | `search_tools` |
 | `FetchTweetsByUrlsTool` | `fetch_tweets_by_urls_tool` | Posts by URL | `x_posts_by_urls` | `twitter_tools` |
 | `FetchTweetsByIdTool` | `fetch_tweets_by_id_tool` | One post by ID | `x_post_by_id` | `twitter_tools` |
@@ -61,14 +73,16 @@ All tools set `return_direct=True`, so an agent returns their output as its answ
 The groups are lists in `langchain_desearch.search_tools`.
 
 #### Search Tools
-The `search_tools` group contains tools for general-purpose searches. `create_search_agent` uses this list.
-- `DesearchTool`: Perform AI searches over web and X with a written summary.
-- `BasicWebSearchTool`: Conduct basic web searches.
-- `BasicTwitterSearchTool`: Perform advanced Twitter searches with filters.
-- `AIWebLinksSearchTool`: Find web links for a prompt with Desearch AI, without a summary. Put `site:<domain>` in the prompt to keep results to one site.
-- `AIXLinksSearchTool`: Find X posts for a prompt with Desearch AI, without a summary.
-- `SearchApiTool`: Search the web and get ranked pages, each with its best matching passage. Takes `mode` (`fast` or `balanced`), `count` (10, 15 or 20), `start_date`/`end_date` (`YYYY-MM-DD`), `highlights` and `page_text`.
-- `WebExtractTool`: Read a public page as text (default) or HTML. Set `js=True` (and optionally `wait` milliseconds) for pages that need JavaScript.
+By default, `create_search_agent` binds `search_tools` and directs general web searches to `search_api_tool`.
+
+- `SearchApiTool` returns ranked pages. Use `mode` (`fast` or `balanced`), `count`, `start_date`, `end_date`, `highlights` and `page_text` to control the results.
+- `BasicWebSearchTool` returns links and snippets.
+- `BasicTwitterSearchTool` finds X posts with filters.
+- `WebExtractTool` reads a public page as text or HTML.
+
+#### Legacy AI Search for existing customers
+
+`DesearchTool` (summary), `AIWebLinksSearchTool` (web links) and `AIXLinksSearchTool` (X posts) remain available from `langchain_desearch`. They are excluded from `search_tools` and `twitter_tools`. Existing customers can pass an explicit list with `tools=` to `create_search_agent`. The `legacy_search_tools` list in `langchain_desearch.search_tools` contains all three.
 
 #### Twitter Tools
 The `twitter_tools` group contains tools specifically for Twitter-related operations:
@@ -82,7 +96,6 @@ The `twitter_tools` group contains tools specifically for Twitter-related operat
 - `FetchTwitterUserTool`: Get detailed information about a Twitter user.
 - `SearchTweetsByUserTool`: Search one user's posts, optionally matching a query.
 - `FetchTwitterTrendsTool`: Get trending topics for a location by WOEID (Worldwide is 1, the default; the United States is 23424977).
-- `AIXLinksSearchTool`: Find X posts for a prompt with Desearch AI.
 
 #### Social Tools
 The `social_tools` group has one tool per platform: `TikTokTool` (`tiktok_tool`), `FacebookTool` (`facebook_tool`), `InstagramTool` (`instagram_tool`), `YouTubeTool` (`youtube_tool`), `RedditTool` (`reddit_tool`) and `ThreadsTool` (`threads_tool`). Each takes an `action` and the fields that action needs, so an agent gets six tools instead of thirty-five.
@@ -135,103 +148,71 @@ The `social_tools` group has one tool per platform: `TikTokTool` (`tiktok_tool`)
 - `facebook_tool` `search` and `hashtag` read the public Meta Ad Library, not organic posts.
 
 #### People Tools
-The `people_tools` group contains the [People Search](https://www.desearch.ai/docs/guide/apis/people-search) tools:
+The `people_tools` group contains the [People Search](https://www.desearch.ai/docs/guide/apis/people-search?utm_source=langchain-desearch&utm_medium=referral&utm_campaign=readme) tools:
 - `PeopleSearchTool` (`people_search_tool`): Start a People Search on `x`, `linkedin`, `youtube` or `tiktok` and wait for it. Returns compact people: name, handle, url, platform, audience, location, fit score, why they matched, contacts and links.
 - `PeopleProfilesTool` (`people_profiles_tool`): List the people your earlier searches found on one platform, with filters (`has=["email"]`, audience range, minimum score, location, verified) and sorting. Free.
 
-> **Billing and timing**: `people_search_tool` is billed. Starting a search reserves `count` profiles (5-200) at the route price; you pay only for the profiles it delivers, and a search that finds no one is free. A search runs in the background for 1-5 minutes. The tool waits up to `timeout` seconds (default 300), then returns the people found so far with the `task_id`. Call it again with only `task_id` to keep waiting: that is free and does not start a new search. `people_tools` is kept out of `search_tools`, so `create_search_agent` never starts a billed search.
-
-#### People Tools
-The `people_tools` group contains the [People Search](https://www.desearch.ai/docs/guide/apis/people-search) tools:
-- `PeopleSearchTool` (`people_search_tool`): Start a People Search on `x`, `linkedin`, `youtube` or `tiktok` and wait for it. Returns compact people: name, handle, url, platform, audience, location, fit score, why they matched, contacts and links.
-- `PeopleProfilesTool` (`people_profiles_tool`): List the people your earlier searches found on one platform, with filters (`has=["email"]`, audience range, minimum score, location, verified) and sorting. Free.
-
-> **Billing and timing**: `people_search_tool` is billed. Starting a search reserves `count` profiles (5-200) at the route price; you pay only for the profiles it delivers, and a search that finds no one is free. A search runs in the background for 1-5 minutes. The tool waits up to `timeout` seconds (default 300), then returns the people found so far with the `task_id`. Call it again with only `task_id` to keep waiting: that is free and does not start a new search. `people_tools` is kept out of `search_tools`, so `create_search_agent` never starts a billed search.
+> **Billing and timing**: `people_search_tool` is billed. Starting a search reserves `count` profiles (5-200) at the route price; you pay only for the profiles it delivers, and a search that finds no one is free. A search runs in the background for 1-5 minutes. The tool waits up to `timeout` seconds (default 300), then returns the people found so far with the `task_id`. Call it again with only `task_id` to keep waiting: that is free and does not start a new search. `people_tools` is kept out of `search_tools`, so the default agent cannot start a People Search.
 
 #### Company Tools
-The `company_tools` group contains the [Company Search](https://www.desearch.ai/docs/guide/apis/company-search) tools:
+The `company_tools` group contains the [Company Search](https://www.desearch.ai/docs/guide/apis/company-search?utm_source=langchain-desearch&utm_medium=referral&utm_campaign=readme) tools:
 - `CompanySearchTool` (`company_search_tool`): Start a Company Search from a plain-language description and wait for it. Returns compact companies: domain, name, url, location, fit score and why it matched, primary email and contact, public emails, phones and social profiles (each with the page it came from), and leaders with their LinkedIn profiles and emails.
 - `CompanyEnrichTool` (`company_enrich_tool`): Start a Company Enrich for 1-200 domains you already have and wait for it. Same company fields, one company per domain, with no fit score (`score` is `None`).
 - `CompanyTasksTool` (`company_tasks_tool`): List your Company Search and Company Enrich tasks, newest first, filtered by `type` (`search` or `enrich`), `status` and `metadata`. Free.
 - `CompanyTaskControlTool` (`company_task_control_tool`): Pause, resume or cancel a company task (`action`). Free.
 
-> **Billing and timing**: `company_search_tool` and `company_enrich_tool` are billed. Company Search reserves `count` companies (5-200) and Company Enrich one company per domain, at the route's per-company price ([prices](https://desearch.ai/pricing)); you pay only for the companies a task delivers (at least 1 when it delivers any, for Company Search and Company Enrich alike), and a task that delivers none is free. A task runs in the background for minutes. The tools wait up to `timeout` seconds (default 300), then return the companies delivered so far with the `task_id`. Call either tool again with only `task_id` to keep waiting: that is free and does not start a new task. `company_tools` is kept out of `search_tools`, so `create_search_agent` never starts a billed task.
+> **Billing and timing**: `company_search_tool` and `company_enrich_tool` are billed. Company Search reserves `count` companies (5-200) and Company Enrich one company per domain, at the route's per-company price ([prices](https://desearch.ai/pricing?utm_source=langchain-desearch&utm_medium=referral&utm_campaign=readme)); you pay only for the companies a task delivers (at least 1 when it delivers any, for Company Search and Company Enrich alike), and a task that delivers none is free. A task runs in the background for minutes. The tools wait up to `timeout` seconds (default 300), then return the companies delivered so far with the `task_id`. Call either tool again with only `task_id` to keep waiting: that is free and does not start a new task. `company_tools` is kept out of `search_tools`, so the default agent cannot start a company task.
 
 ### Examples
 
-#### Using Tools
+#### Retrieve sources for a RAG prompt
+
+This LangChain pipeline turns Search API results into a prompt for your chat model. It keeps each passage next to its source URL.
+
 ```python
-from langchain_desearch.tools import DesearchTool, BasicWebSearchTool, BasicTwitterSearchTool
-from dotenv import load_dotenv
-load_dotenv()
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda, RunnablePassthrough
+from langchain_desearch import SearchApiTool
 
-# Example 1: Using DesearchTool
-tool = DesearchTool()
-result = tool._run(
-    prompt="Bittensor",
-    tool=['web'],
-    model="NOVA",
-    date_filter="PAST_24_HOURS",
-    streaming=False
-)
-print(result)
+def retrieve(question):
+    response = SearchApiTool().invoke({"query": question, "highlights": True})
+    if isinstance(response, str):
+        raise RuntimeError("Search request failed")
+    return "\n".join(
+        f"{page['url']} {' '.join(page.get('highlights') or [])}"
+        for page in response["results"]
+    )
 
-# Example 2: Using BasicWebSearchTool
-tool = BasicWebSearchTool()
-result = tool._run(
-    query="Latest news on AI",
-    num=5,
-    start=1
-)
-print(result)
-
-# Example 3: Using BasicTwitterSearchTool
-tool = BasicTwitterSearchTool()
-result = tool._run(
-    query="AI trends",
-    sort="Top",
-    count=5
-)
-print(result)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Answer from the supplied passages and cite their URLs."),
+    ("human", "{question}\n\nSources:\n{sources}"),
+])
+chain = {"question": RunnablePassthrough(), "sources": RunnableLambda(retrieve)} | prompt
+print(chain.invoke("What causes a spring tide?").to_messages())
 ```
 
-#### Using the Web, AI Links and X Tools
+To generate an answer, append your chat model to the pipeline with `chain | llm` and invoke the resulting chain with a question.
+
+#### Use the Search API with an agent
+
+Pass your tool-calling chat model and a question to `search_web`. The agent returns the tool output directly.
+
 ```python
-from langchain_desearch import (
-    AIWebLinksSearchTool,
-    AIXLinksSearchTool,
-    FetchTwitterTrendsTool,
-    SearchApiTool,
-    SearchTweetsByUserTool,
-    WebExtractTool,
-)
-from dotenv import load_dotenv
-load_dotenv()
+from langchain_desearch.agent import create_search_agent
 
-# Ranked pages, each with the passage that best matches the query.
-search = SearchApiTool().invoke({
-    "query": "Who won the 2024 Nobel Prize in Physics?",
-    "mode": "fast",
-    "count": 10,
-    "start_date": "2024-01-01",
-})
-for result in search["results"]:
-    print(result["title"], result["url"], result.get("highlights"))
+def search_web(llm, question):
+    agent = create_search_agent(llm)
+    result = agent.invoke({"input_message": f"Use search_api_tool to research {question}"})
+    return result["output"]
+```
 
-# Read one page as plain text.
-text = WebExtractTool().invoke({"url": "https://desearch.ai", "format": "text"})
+#### Read a page and search X
 
-# Links only, picked by Desearch AI.
-links = AIWebLinksSearchTool().invoke({"prompt": "Bittensor subnet 22", "count": 10})
-for item in links["search_results"]:
-    print(item["title"], item["link"])
-posts = AIXLinksSearchTool().invoke({"prompt": "Bittensor news", "count": 10})
-print(len(posts["miner_tweets"]))
+```python
+from langchain_desearch import BasicTwitterSearchTool, WebExtractTool
 
-# One user's posts matching a query, and the trends in the United States.
-tweets = SearchTweetsByUserTool().invoke({"user": "elonmusk", "query": "tesla", "count": 5})
-trends = FetchTwitterTrendsTool().invoke({"woeid": 23424977})
-print([trend["name"] for trend in trends["trends"]][:10])
+text = WebExtractTool().invoke({"url": "https://oceanservice.noaa.gov/facts/tides.html"})
+posts = BasicTwitterSearchTool().invoke({"query": "spring tides", "sort": "Top"})
 ```
 
 #### Using the Social Tools
@@ -348,8 +329,6 @@ A filter that does not apply to the platform is rejected before any request is s
 
 To give an agent the People tools, pass `people_tools` from `langchain_desearch.search_tools` to your agent. Like the other tools, they set `return_direct=True`; create them with `PeopleSearchTool(return_direct=False)` if the agent should read the result and keep going.
 
-> People Search calls the `/desearch/people` routes over HTTP with aiohttp, because the People Search methods in `desearch-py` arrive in 1.4.0, which is not on PyPI yet. The tools will switch to the SDK once it is published.
-
 #### Using Company Search
 ```python
 from langchain_desearch.tools import (
@@ -409,124 +388,18 @@ A query can restrict the search to companies it names with their websites ("Rest
 
 To give an agent the Company tools, pass `company_tools` from `langchain_desearch.search_tools` to your agent. Like the other tools, they set `return_direct=True`; create them with `CompanySearchTool(return_direct=False)` if the agent should read the result and keep going.
 
-> Company Search calls the `/desearch/companies` routes over HTTP with aiohttp, because the Company Search methods in `desearch-py` arrive in 1.8.0, which is not on PyPI yet. The tools will switch to the SDK once it is published.
+### Running tests
 
-#### Using RAG (Retrieval-Augmented Generation)
-```python
-from langchain_core.prompts import PromptTemplate, ChatPromptTemplate
-from langchain_core.runnables import RunnableLambda, RunnablePassthrough, RunnableParallel
-from langchain_core.output_parsers import StrOutputParser
-from langchain_desearch.tools import DesearchTool
-from langchain_deepseek import ChatDeepSeek
+Run the unit suite from the repository root. It checks agent defaults and explicit legacy calls without a live key.
 
-# Setup Desearch Tool
-desearch_tool = DesearchTool()
-
-# Template to wrap Desearch output
-document_prompt = PromptTemplate.from_template("""
-<source>
-    <result>{result}</result>
-</source>
-""")
-
-# Retrieval chain using DesearchTool
-def get_desearch_context(prompt: str) -> str:
-    return desearch_tool._run(prompt=prompt, tool=["web"], model="NOVA")
-
-retrieval_chain = RunnableLambda(lambda query: {
-    "result": get_desearch_context(query)
-}) | document_prompt | (lambda docs: docs.text)
-
-# Prompt for RAG generation
-generation_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are an expert research assistant. You use xml-formatted context to research people's questions."),
-    ("human", """
-Please answer the following query based on the provided context. Please cite your sources at the end of your response.:
-
-Query: {query}
----
-<context>
-{context}
-</context>
-""")
-])
-
-# Use DeepSeek for LLM
-llm = ChatDeepSeek(
-    model="deepseek-chat",
-    temperature=0.7,
-    max_tokens=None,
-    timeout=None,
-    max_retries=2
-)
-
-output_parser = StrOutputParser()
-
-# Final chain
-chain = RunnableParallel({
-    "query": RunnablePassthrough(),
-    "context": retrieval_chain,
-}) | generation_prompt | llm | output_parser
-
-# Run it!
-query = "Recent trends in AI safety research"
-result = chain.invoke(query)
-print(result)
-```
-
-#### Using the LangChain Agent
-```python
-from langchain_desearch.agent import create_search_agent
-from langchain_deepseek import ChatDeepSeek
-
-# Create a DeepSeek LLM instance
-llm = ChatDeepSeek(
-    model="deepseek-chat",
-    temperature=0.7,
-    max_tokens=None,
-    timeout=None,
-    max_retries=2
-)
-
-# Initialize the search agent
-search_agent = create_search_agent(llm=llm)
-
-# Use the agent to perform a task
-state = {
-    "input_message": "What's the latest news on AI?",
-}
-response = search_agent.invoke(state)
-print(f"Agent Response: {response['output']}")
-```
-
-### Running Tests
-
-#### Dummy Tests
-Run the dummy tests to verify the tools' functionality with mocked data:
 ```bash
 pytest tests/unit_tests
 ```
 
-#### Real API Tests
-Run the real tests to verify the tools' functionality with the Desearch API:
-```bash
-pytest tests/integration_tests
-```
+To check a live Search API call, run the [web search example](#search-the-web) with your environment key. The following checks make additional billable requests.
 
-> **Note**: Ensure you have a valid `DESEARCH_API_KEY` in your `.env` file before running real tests.
-
-#### End-to-end smoke test
-`scripts/e2e-full-coverage.py` calls every tool added in 1.2.0 once against the live API through `invoke` (one call through `ainvoke`), with the smallest counts, follows one social cursor page, and prints `PASS <name>` or `FAIL <name>: <error>` per call. It exits non-zero if any call fails. It never starts a People Search (a billed job) unless you pass `--with-people`.
-```bash
-DESEARCH_API_KEY=... python scripts/e2e-full-coverage.py
-DESEARCH_API_KEY=... python scripts/e2e-full-coverage.py --with-people  # also starts one billed People Search (count 5)
-```
-
-`scripts/e2e-youtube-reddit-threads.py` calls every `youtube_tool`, `reddit_tool` and `threads_tool` action once (one through `ainvoke`) and follows one cursor page on each paged action, about 22 requests at $0.00207 each. `--base-url` and `--key-env` point it at another deployment:
-```bash
-DESEARCH_API_KEY=... python scripts/e2e-youtube-reddit-threads.py
-python scripts/e2e-youtube-reddit-threads.py --base-url https://api-dev.desearch.ai --key-env DESEARCH_DEV_API_KEY
-```
+- The [integration tests](tests/integration_tests) and [full coverage script](scripts/e2e-full-coverage.py) include legacy calls for existing customers. The script starts a People Search only with `--with-people`.
+- The [social smoke script](scripts/e2e-youtube-reddit-threads.py) exercises YouTube, Reddit and Threads. Use `--base-url` and `--key-env` to select the deployment and key variable.
 
 ## Project Structure
 
