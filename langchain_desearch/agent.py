@@ -1,28 +1,21 @@
 from datetime import datetime
-from langchain.agents import AgentExecutor, create_tool_calling_agent
-from langchain.prompts import ChatPromptTemplate
-from .search_tools import search_tools  # Directly use the tools from search_tools
 
-# Create the LangChain search agent
-def create_search_agent(llm, **kwargs):
-    """
-    Creates a LangChain agent with the provided LLM and tools.
+from langchain_classic.agents import AgentExecutor, create_tool_calling_agent
+from langchain_core.prompts import ChatPromptTemplate
 
-    Args:
-        llm: Pre-initialized language model instance.
-        **kwargs: Additional parameters for agent configuration.
+from .search_tools import search_tools
 
-    Returns:
-        AgentExecutor: A fully-configured agent executor with tools and prompt.
-    """
-    # Define the role and system prompt
-    current_datetime = datetime.now().isoformat()
+
+def create_search_agent(llm, *, tools=None, **kwargs):
+    """Create an agent with the default search tools or an explicit tool list."""
     role_prompt = (
-        f"You are a helpful assistant. Current date and time: {current_datetime}. "
+        f"You are a helpful assistant. Current date and time: {datetime.now().isoformat()}. "
         "You can use tools to search for information if needed."
     )
+    if tools is None:
+        tools = search_tools
+        role_prompt += " Use search_api_tool for general web searches."
 
-    # Create the prompt using ChatPromptTemplate
     prompt = ChatPromptTemplate.from_messages(
         [
             ("system", role_prompt),
@@ -30,16 +23,5 @@ def create_search_agent(llm, **kwargs):
             ("placeholder", "{agent_scratchpad}"),
         ]
     )
-
-    # Create the agent using create_tool_calling_agent
-    agent = create_tool_calling_agent(
-        llm=llm,
-        tools=search_tools,  # Use tools directly from search_tools
-        prompt=prompt,
-        **kwargs,
-    )
-    # Set the agent's name
-
-    agent_executor = AgentExecutor(agent=agent, tools=search_tools, verbose=True)
-
-    return agent_executor
+    agent = create_tool_calling_agent(llm=llm, tools=tools, prompt=prompt, **kwargs)
+    return AgentExecutor(agent=agent, tools=tools, verbose=True)
